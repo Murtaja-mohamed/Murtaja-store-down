@@ -1,7 +1,7 @@
 import ipaddress, shutil, socket, tempfile, time, uuid
 from pathlib import Path
 from urllib.parse import urlparse
-from flask import Flask, request, jsonify, send_file, send_from_directory, abort
+from flask import Flask, request, jsonify, send_file, abort
 import yt_dlp
 
 app = Flask(__name__)
@@ -26,7 +26,11 @@ def cleanup():
 
 @app.get("/")
 def home():
-    return send_from_directory("static", "index.html")
+    return send_file(Path(__file__).parent / "index.html")
+
+@app.get("/logo.png")
+def logo():
+    return send_file(Path(__file__).parent / "logo.png")
 
 @app.post("/api/prepare")
 def prepare():
