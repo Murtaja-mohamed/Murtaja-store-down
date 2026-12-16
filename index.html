@@ -1,0 +1,46 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المرتجى إستور | تنزيل الفيديو والصوت</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07112a;color:#fff;font-family:Tajawal,sans-serif;text-align:center;line-height:1.7}
+main{max-width:560px;margin:auto;padding:0 20px 40px}
+.logo{width:100%;aspect-ratio:16/10;object-fit:cover}
+h1{font-size:1.6rem;margin:0 0 20px}
+.phone{border:4px solid #ffdc00;border-radius:28px;padding:22px}
+input,button{width:100%;font:inherit;border-radius:14px;padding:14px;margin-bottom:12px}
+input{border:0;direction:ltr}
+button{border:2px solid #ffdc00;background:none;color:#fff;font-weight:700;cursor:pointer}
+button.main{background:#ffdc00;color:#07112a}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid #7db4ff;outline-offset:2px}
+small{display:block;color:#aab4cc;margin-top:24px}
+</style></head><body><main>
+<img class="logo" src="static/logo.png" alt="المرتجى إستور">
+<h1>الصق الرابط ونزّل الفيديو أو الصوت</h1>
+<div class="phone">
+<input id="url" type="url" placeholder="https://..." aria-label="رابط الفيديو أو الصوت">
+<button id="paste">لصق الرابط</button>
+<button class="main" data-type="video">تنزيل الفيديو</button>
+<button class="main" data-type="audio">تنزيل الصوت MP3</button>
+<p id="status" role="status"></p>
+</div>
+<small>مجاني وبدون إعلانات. نزّل فقط المحتوى الذي تملكه أو لديك إذن بتنزيله.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id), btns=document.querySelectorAll('[data-type]');
+$('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText()}
+catch{$('status').textContent='اضغط مطولاً داخل الخانة واختر «لصق»'}};
+btns.forEach(b=>b.onclick=async()=>{
+  btns.forEach(x=>x.disabled=true); $('status').textContent='جارٍ التجهيز، انتظر قليلاً…';
+  try{
+    const r=await fetch('/api/prepare',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:$('url').value,type:b.dataset.type})});
+    const d=await r.json();
+    if(d.file){$('status').innerHTML=`<a style="color:#ffdc00" href="${d.file}">اضغط هنا إن لم يبدأ التنزيل</a>`;location.href=d.file}
+    else $('status').textContent=d.error;
+  }catch{$('status').textContent='تعذّر الاتصال بالخادم. حاول مرة أخرى'}
+  btns.forEach(x=>x.disabled=false);
+});
+</script></body></html>
