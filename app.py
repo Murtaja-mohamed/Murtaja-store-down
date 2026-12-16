@@ -28,6 +28,19 @@ def cleanup():
 def home():
     return send_file(Path(__file__).parent / "index.html")
 
+@app.get("/manifest.webmanifest")
+def manifest():
+    r = jsonify(name="المرتجى إستور", short_name="المرتجى", start_url="/", scope="/",
+                display="standalone", lang="ar", dir="rtl",
+                background_color="#07112a", theme_color="#07112a",
+                icons=[{"src": "/icon.png", "sizes": "512x512", "type": "image/png"}])
+    r.mimetype = "application/manifest+json"
+    return r
+
+@app.get("/icon.png")
+def icon():
+    return send_file(Path(__file__).parent / "icon.png")
+
 @app.get("/logo.png")
 def logo():
     return send_file(Path(__file__).parent / "logo.png")
