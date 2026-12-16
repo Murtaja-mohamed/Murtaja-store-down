@@ -47,6 +47,22 @@ def icon():
 def logo():
     return send_file(Path(__file__).parent / "logo.png")
 
+@app.post("/api/preview")
+def preview():
+    url = str((request.get_json(silent=True) or {}).get("url", "")).strip()
+    if not is_public(url):
+        return jsonify(error="الرابط غير صحيح"), 400
+    try:
+        with yt_dlp.YoutubeDL({"quiet": True, "noplaylist": True,
+                               "extract_flat": "in_playlist"}) as y:
+            i = y.extract_info(url, download=False)
+    except Exception as e:
+        app.logger.warning(e)
+        return jsonify(error="تعذّرت المعاينة، ويمكنك تجربة التنزيل"), 422
+    thumbs = i.get("thumbnails") or [{}]
+    return jsonify(title=i.get("title"), thumbnail=i.get("thumbnail") or thumbs[-1].get("url"),
+                   duration=i.get("duration"), uploader=i.get("uploader"))
+
 @app.post("/api/prepare")
 def prepare():
     data = request.get_json(silent=True) or {}

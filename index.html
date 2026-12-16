@@ -24,6 +24,7 @@ small{display:block;color:#aab4cc;margin-top:24px}
 <h1>الصق الرابط ونزّل الفيديو أو الصوت</h1>
 <div class="phone">
 <input id="url" type="url" placeholder="https://..." aria-label="رابط الفيديو أو الصوت">
+<div id="preview" hidden><img id="thumb" alt="" referrerpolicy="no-referrer" style="max-width:100%;max-height:320px;border-radius:14px"><p id="info"></p></div>
 <button id="paste">لصق الرابط</button>
 <button class="main" data-type="video">تنزيل الفيديو</button>
 <button class="main" data-type="audio">تنزيل الصوت MP3</button>
@@ -33,11 +34,28 @@ small{display:block;color:#aab4cc;margin-top:24px}
 </main>
 <script>
 const $=id=>document.getElementById(id), btns=document.querySelectorAll('[data-type]');
-$('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText()}
+$('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText();preview()}
 catch{$('status').textContent='اضغط مطولاً داخل الخانة واختر «لصق»'}};
 const q=new URLSearchParams(location.search);
 const shared=[q.get('url'),q.get('text'),q.get('title')].join(' ').match(/https?:\/\/\S+/);
 if(shared){$('url').value=shared[0];$('status').textContent='وصل الرابط. اختر فيديو أو صوت';history.replaceState(null,'','/')}
+let timer,last='';
+function preview(){clearTimeout(timer);timer=setTimeout(async()=>{
+  const url=$('url').value.trim(); if(url===last)return; last=url; $('preview').hidden=true;
+  if(!/^https?:\/\/\S+\.\S+/.test(url))return;
+  $('preview').hidden=false; $('thumb').hidden=true; $('info').textContent='جارٍ تحميل المعاينة…';
+  try{
+    const r=await fetch('/api/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d=await r.json(); if(url!==last)return;
+    if(d.error){$('info').textContent=d.error;return}
+    if(d.thumbnail){$('thumb').src=d.thumbnail;$('thumb').hidden=false}
+    const s=Math.round(d.duration||0), t=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'';
+    $('info').textContent=[d.title,d.uploader,t].filter(Boolean).join(' | ');
+  }catch{if(url===last)$('info').textContent='تعذّرت المعاينة'}
+},600)}
+$('url').addEventListener('input',preview);
+$('thumb').onerror=()=>$('thumb').hidden=true;
+if(shared)preview();
 btns.forEach(b=>b.onclick=async()=>{
   btns.forEach(x=>x.disabled=true); $('status').textContent='جارٍ التجهيز، انتظر قليلاً…';
   try{
