@@ -30,6 +30,7 @@ small{display:block;color:#aab4cc;margin-top:24px}
 <button class="main" data-type="audio">تنزيل الصوت MP3</button>
 <p id="status" role="status"></p>
 </div>
+<p id="users" hidden></p>
 <small>مجاني وبدون إعلانات. نزّل فقط المحتوى الذي تملكه أو لديك إذن بتنزيله.</small>
 </main>
 <script>
@@ -67,4 +68,11 @@ btns.forEach(b=>b.onclick=async()=>{
   }catch{$('status').textContent='تعذّر الاتصال بالخادم. حاول مرة أخرى'}
   btns.forEach(x=>x.disabled=false);
 });
+(async()=>{try{
+  let seen=false; try{seen=localStorage.getItem('counted')}catch{}
+  const r=await fetch('https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/murtaja-store-down/users');
+  const d=await r.json(); if(typeof d.value!=='number')return;
+  try{localStorage.setItem('counted','1')}catch{}
+  $('users').textContent='عدد المستخدمين: '+d.value.toLocaleString('en'); $('users').hidden=false;
+}catch{}})();
 </script></body></html>
