@@ -35,6 +35,9 @@ small{display:block;color:#aab4cc;margin-top:24px}
 const $=id=>document.getElementById(id), btns=document.querySelectorAll('[data-type]');
 $('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText()}
 catch{$('status').textContent='اضغط مطولاً داخل الخانة واختر «لصق»'}};
+const q=new URLSearchParams(location.search);
+const shared=[q.get('url'),q.get('text'),q.get('title')].join(' ').match(/https?:\/\/\S+/);
+if(shared){$('url').value=shared[0];$('status').textContent='وصل الرابط. اختر فيديو أو صوت';history.replaceState(null,'','/')}
 btns.forEach(b=>b.onclick=async()=>{
   btns.forEach(x=>x.disabled=true); $('status').textContent='جارٍ التجهيز، انتظر قليلاً…';
   try{

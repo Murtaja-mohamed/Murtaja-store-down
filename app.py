@@ -31,6 +31,8 @@ def home():
 @app.get("/manifest.webmanifest")
 def manifest():
     r = jsonify(name="المرتجى إستور", short_name="المرتجى", start_url="/", scope="/",
+                share_target={"action": "/", "method": "GET",
+                              "params": {"title": "title", "text": "text", "url": "url"}},
                 display="standalone", lang="ar", dir="rtl",
                 background_color="#07112a", theme_color="#07112a",
                 icons=[{"src": "/icon.png", "sizes": "512x512", "type": "image/png"}])
